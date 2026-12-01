@@ -1,0 +1,1571 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <!-- Dukungan Web App Mobile (Bisa disimpan ke Layar Utama HP seperti aplikasi asli) -->
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="theme-color" content="#E0F2FE">
+    <title>Ayo Belajar Membaca! - Taman Kanak-Kanak</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Fredoka (Sangat bulat dan ramah anak) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Pengaturan Font dan Dasar Ramah Anak & Mobile */
+        html, body {
+            font-family: 'Fredoka', sans-serif;
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            -webkit-tap-highlight-color: transparent;
+            touch-action: manipulation;
+            overscroll-behavior-y: none;
+            overflow-x: hidden;
+            background: linear-gradient(180deg, #E0F2FE 0%, #FEF9C3 100%);
+            min-height: 100dvh;
+            padding-top: env(safe-area-inset-top);
+            padding-bottom: env(safe-area-inset-bottom);
+        }
+
+        /* Animasi Kustom */
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-10px) rotate(2deg); }
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            70% { transform: scale(1.1); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-6deg); }
+            75% { transform: rotate(6deg); }
+        }
+
+        @keyframes slideMergeLeft {
+            0% { transform: translateX(-60px) scale(0.8); opacity: 0; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes slideMergeRight {
+            0% { transform: translateX(60px) scale(0.8); opacity: 0; }
+            100% { transform: translateX(0) scale(1); opacity: 1; }
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7); }
+            50% { box-shadow: 0 0 0 15px rgba(250, 204, 21, 0); }
+        }
+
+        .animate-float {
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .animate-pop {
+            animation: popIn 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+        }
+
+        .animate-wiggle {
+            animation: wiggle 0.5s ease-in-out;
+        }
+
+        .merge-left {
+            animation: slideMergeLeft 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .merge-right {
+            animation: slideMergeRight 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .pulse-glow {
+            animation: pulseGlow 2s infinite;
+        }
+
+        /* Animasi Gelombang Suara & Karakter Berbicara */
+        @keyframes equalizerBounce {
+            0%, 100% { height: 6px; }
+            50% { height: 22px; }
+        }
+
+        @keyframes mascotTalk {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.09) rotate(-3deg); }
+            75% { transform: scale(1.09) rotate(3deg); }
+        }
+
+        .eq-bar {
+            width: 4px;
+            height: 6px;
+            border-radius: 9999px;
+            background-color: #0284C7;
+            transition: height 0.15s ease;
+        }
+
+        .is-speaking .eq-bar {
+            animation: equalizerBounce 0.55s ease-in-out infinite;
+        }
+        .is-speaking .eq-bar:nth-child(2) { animation-delay: 0.12s; }
+        .is-speaking .eq-bar:nth-child(3) { animation-delay: 0.24s; }
+        .is-speaking .eq-bar:nth-child(4) { animation-delay: 0.36s; }
+
+        .mascot-speaking {
+            animation: mascotTalk 0.45s ease-in-out infinite !important;
+        }
+
+        /* Gaya Tombol 3D Empuk (Tactile & Toy-like) */
+        .btn-toy {
+            transition: all 0.12s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom-width: 6px;
+        }
+        .btn-toy:active {
+            transform: translateY(4px);
+            border-bottom-width: 2px;
+        }
+
+        /* Kanvas Konfeti & Balon */
+        #confetti-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 100;
+        }
+
+        /* Bentuk Balon SVG/CSS */
+        .balloon-item {
+            position: absolute;
+            cursor: pointer;
+            transition: transform 0.1s;
+            touch-action: manipulation;
+        }
+        .balloon-item:active {
+            transform: scale(0.9);
+        }
+
+        /* Custom Scrollbar Halus */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.4);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #93C5FD;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="text-slate-800 flex flex-col justify-between relative">
+
+    <!-- Kanvas Efek Konfeti Perayaan -->
+    <canvas id="confetti-canvas"></canvas>
+
+    <!-- Dekorasi Latar Belakang (Awan & Matahari) -->
+    <div class="fixed inset-0 pointer-events-none overflow-hidden z-0">
+        <!-- Matahari Tersenyum -->
+        <div class="absolute -top-6 -right-6 w-28 h-28 md:w-36 md:h-36 bg-yellow-300 rounded-full border-4 border-yellow-400 flex items-center justify-center shadow-lg animate-float">
+            <span class="text-4xl md:text-5xl">🌞</span>
+        </div>
+        <!-- Awan -->
+        <div class="absolute top-12 left-6 text-5xl md:text-7xl opacity-70 animate-float" style="animation-delay: 1s;">☁️</div>
+        <div class="absolute top-32 right-24 text-4xl md:text-6xl opacity-60 animate-float" style="animation-delay: 2s;">☁️</div>
+        <div class="absolute bottom-10 left-10 text-5xl opacity-50">🌱</div>
+        <div class="absolute bottom-8 right-12 text-5xl opacity-50">🌻</div>
+    </div>
+
+    <!-- HEADER / BAR NAVIGASI ATAS -->
+    <header class="relative z-20 w-full max-w-5xl mx-auto px-3 sm:px-4 pt-2.5 sm:pt-3 pb-1.5 flex items-center justify-between gap-1.5 sm:gap-2">
+        <!-- Sisi Kiri: Tombol Menu Utama + Logo -->
+        <div class="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <!-- Tombol Kembali ke Menu Utama (Sembunyi di Menu Utama) -->
+            <button id="btn-home" onclick="navigateTo('menu')" class="hidden btn-toy bg-rose-500 hover:bg-rose-400 border-rose-700 text-white font-bold px-3 py-2 sm:px-5 sm:py-3 rounded-2xl shadow-md flex items-center gap-1.5 text-base sm:text-xl shrink-0">
+                <span class="text-xl sm:text-2xl">🏠</span>
+                <span class="hidden sm:inline">Menu</span>
+            </button>
+
+            <!-- Judul Dinamis / Logo Kecil -->
+            <div id="header-title" class="flex items-center gap-1.5 sm:gap-2 bg-white/85 backdrop-blur-sm px-2.5 sm:px-4 py-1.5 sm:py-2 rounded-2xl border-2 border-sky-200 shadow-sm truncate">
+                <span class="text-xl sm:text-3xl shrink-0">📚</span>
+                <h1 class="text-sm sm:text-2xl font-bold text-sky-700 tracking-wide truncate">Ayo Membaca!</h1>
+            </div>
+        </div>
+
+        <!-- Sisi Kanan: Kontrol Suara Pemandu, Koleksi Stiker & Bintang -->
+        <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+            <!-- Pemilih Karakter Suara + Indikator Gelombang Suara -->
+            <div class="flex items-center bg-white/90 border-2 border-sky-300 rounded-2xl px-1.5 sm:px-2.5 py-1 sm:py-1.5 shadow-sm gap-1 sm:gap-2">
+                <button id="btn-voice-persona" onclick="toggleVoicePersona()" class="flex items-center gap-1.5 text-left hover:bg-sky-50 px-1.5 py-0.5 sm:px-2 sm:py-1 rounded-xl transition-colors" title="Ganti Suara Pemandu">
+                    <span id="persona-avatar" class="text-lg sm:text-2xl">👩‍🏫</span>
+                    <div class="hidden md:block leading-tight">
+                        <div class="text-[10px] font-bold text-sky-500 uppercase">Suara</div>
+                        <div id="persona-name" class="text-xs font-bold text-slate-700">Ibu Guru</div>
+                    </div>
+                </button>
+
+                <!-- Visual Gelombang Suara (Equalizer) -->
+                <div id="voice-wave" class="hidden xs:flex sm:flex items-center justify-center gap-0.5 sm:gap-1 h-5 sm:h-6 px-0.5 sm:px-1" title="Status Suara">
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                    <span class="eq-bar"></span>
+                </div>
+
+                <!-- Tombol Tes Suara -->
+                <button onclick="testVoiceGuide()" class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-700 flex items-center justify-center text-xs sm:text-sm font-bold transition-transform active:scale-90" title="Tes Suara Pemandu">
+                    🔊
+                </button>
+            </div>
+
+            <!-- Tombol Koleksi Stiker -->
+            <button onclick="openStickerModal()" class="btn-toy bg-purple-500 hover:bg-purple-400 border-purple-700 text-white font-bold px-2.5 py-1.5 sm:px-4 sm:py-2.5 rounded-2xl shadow-md flex items-center gap-1 text-sm sm:text-lg" title="Koleksi Stiker">
+                <span class="text-lg sm:text-2xl">🏅</span>
+                <span id="sticker-count" class="bg-purple-700 px-1.5 sm:px-2 py-0.5 rounded-xl text-xs sm:text-sm">1</span>
+            </button>
+
+            <!-- Penghitung Bintang -->
+            <div class="bg-amber-100 border-2 sm:border-4 border-amber-400 px-2.5 py-1 sm:px-4 sm:py-2 rounded-2xl shadow-sm flex items-center gap-1">
+                <span class="text-lg sm:text-3xl animate-wiggle">⭐</span>
+                <span id="star-score" class="text-base sm:text-2xl font-bold text-amber-700">0</span>
+            </div>
+        </div>
+    </header>
+
+    <!-- KONTEN UTAMA (DINAMIS PER MODE) -->
+    <main class="relative z-10 flex-1 w-full max-w-5xl mx-auto px-3 sm:px-4 py-1.5 sm:py-2 flex flex-col items-center justify-center">
+
+        <!-- ========================================== -->
+        <!-- HALAMAN 0: MENU UTAMA                      -->
+        <!-- ========================================== -->
+        <section id="view-menu" class="w-full flex flex-col items-center justify-center py-1 sm:py-2 animate-pop">
+            <!-- Maskot & Sapaan -->
+            <div class="text-center mb-3.5 sm:mb-7 w-full max-w-md">
+                <div onclick="speakText('Halo adik pintar! Ayo kita belajar membaca sambil bermain bersama!', { emotion: 'cheerful' })" class="cursor-pointer inline-block w-full sm:w-auto bg-white/90 px-5 py-2.5 sm:px-6 sm:py-3 rounded-3xl border-4 border-amber-300 shadow-lg hover:scale-105 active:scale-95 transition-transform">
+                    <div id="menu-mascot" class="text-4xl sm:text-6xl mb-0.5 sm:mb-1 animate-float inline-block">🦁</div>
+                    <h2 class="text-xl sm:text-4xl font-bold text-sky-700">Halo Adik Pintar!</h2>
+                    <p class="text-amber-600 font-semibold text-sm sm:text-lg flex items-center justify-center gap-1 mt-0.5">
+                        <span>🔊</span> Ketuk gambar untuk bermain!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Grid 4 Menu Utama Besar & Warna-Warni -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-6 w-full max-w-3xl">
+                <!-- Mode 1: Kenal Huruf -->
+                <button onclick="navigateTo('huruf')" class="btn-toy bg-sky-400 hover:bg-sky-300 border-sky-600 text-white p-3.5 sm:p-6 rounded-3xl shadow-xl flex items-center gap-3.5 sm:gap-4 text-left group">
+                    <div class="w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-2xl flex items-center justify-center text-4xl sm:text-6xl shadow-inner group-hover:scale-110 transition-transform shrink-0">
+                        🔤
+                    </div>
+                    <div>
+                        <span class="inline-block bg-sky-600 text-[11px] sm:text-sm px-2.5 py-0.5 rounded-full mb-0.5 sm:mb-1">Level 1</span>
+                        <h3 class="text-xl sm:text-3xl font-bold drop-shadow-sm">Kenal Huruf</h3>
+                        <p class="text-sky-100 text-xs sm:text-base">Belajar huruf A sampai Z</p>
+                    </div>
+                </button>
+
+                <!-- Mode 2: Suku Kata -->
+                <button onclick="navigateTo('sukukata')" class="btn-toy bg-emerald-400 hover:bg-emerald-300 border-emerald-600 text-white p-3.5 sm:p-6 rounded-3xl shadow-xl flex items-center gap-3.5 sm:gap-4 text-left group">
+                    <div class="w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-2xl flex items-center justify-center text-4xl sm:text-6xl shadow-inner group-hover:scale-110 transition-transform shrink-0">
+                        🎹
+                    </div>
+                    <div>
+                        <span class="inline-block bg-emerald-600 text-[11px] sm:text-sm px-2.5 py-0.5 rounded-full mb-0.5 sm:mb-1">Level 2</span>
+                        <h3 class="text-xl sm:text-3xl font-bold drop-shadow-sm">Suku Kata</h3>
+                        <p class="text-emerald-100 text-xs sm:text-base">Gabung huruf ba, bi, bu</p>
+                    </div>
+                </button>
+
+                <!-- Mode 3: Rangkai Kata -->
+                <button onclick="navigateTo('rangkaikata')" class="btn-toy bg-amber-400 hover:bg-amber-300 border-amber-600 text-white p-3.5 sm:p-6 rounded-3xl shadow-xl flex items-center gap-3.5 sm:gap-4 text-left group">
+                    <div class="w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-2xl flex items-center justify-center text-4xl sm:text-6xl shadow-inner group-hover:scale-110 transition-transform shrink-0">
+                        🧩
+                    </div>
+                    <div>
+                        <span class="inline-block bg-amber-600 text-[11px] sm:text-sm px-2.5 py-0.5 rounded-full mb-0.5 sm:mb-1">Level 3</span>
+                        <h3 class="text-xl sm:text-3xl font-bold drop-shadow-sm">Rangkai Kata</h3>
+                        <p class="text-amber-100 text-xs sm:text-base">Lengkapi kata bergambar</p>
+                    </div>
+                </button>
+
+                <!-- Mode 4: Tangkap Balon -->
+                <button onclick="navigateTo('balon')" class="btn-toy bg-orange-400 hover:bg-orange-300 border-orange-600 text-white p-3.5 sm:p-6 rounded-3xl shadow-xl flex items-center gap-3.5 sm:gap-4 text-left group">
+                    <div class="w-16 h-16 sm:w-24 sm:h-24 bg-white rounded-2xl flex items-center justify-center text-4xl sm:text-6xl shadow-inner group-hover:scale-110 transition-transform shrink-0">
+                        🎈
+                    </div>
+                    <div>
+                        <span class="inline-block bg-orange-600 text-[11px] sm:text-sm px-2.5 py-0.5 rounded-full mb-0.5 sm:mb-1">Game Seru</span>
+                        <h3 class="text-xl sm:text-3xl font-bold drop-shadow-sm">Balon Huruf</h3>
+                        <p class="text-orange-100 text-xs sm:text-base">Pecahkan balon sesuai suara!</p>
+                    </div>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODE 1: KENAL HURUF (A - Z)                -->
+        <!-- ========================================== -->
+        <section id="view-huruf" class="hidden w-full flex flex-col items-center animate-pop">
+            <!-- Kartu Sorotan Utama (Huruf Terpilih) -->
+            <div id="letter-spotlight" onclick="replayCurrentLetter()" class="cursor-pointer bg-white border-4 sm:border-8 border-sky-400 rounded-3xl p-4 sm:p-7 shadow-2xl w-full max-w-md mb-4 sm:mb-5 flex items-center justify-around relative hover:scale-[1.02] active:scale-95 transition-transform">
+                <!-- Tombol Speaker Ulangi -->
+                <button class="absolute -top-3 -right-3 sm:-top-4 sm:-right-4 w-10 h-10 sm:w-12 sm:h-12 bg-amber-400 border-4 border-white rounded-full shadow-lg flex items-center justify-center text-xl sm:text-2xl pulse-glow" title="Dengar Lagi">
+                    🔊
+                </button>
+
+                <!-- Huruf Besar & Kecil -->
+                <div class="text-center">
+                    <div id="spot-letter" class="text-5xl sm:text-8xl font-bold text-sky-600 leading-none">Aa</div>
+                    <div class="mt-1.5 sm:mt-2 inline-block bg-sky-100 text-sky-700 px-3 py-0.5 rounded-full text-xs sm:text-sm font-bold">Huruf</div>
+                </div>
+
+                <!-- Gambar & Nama Benda -->
+                <div class="text-center">
+                    <div id="spot-emoji" class="text-5xl sm:text-8xl animate-float">🍎</div>
+                    <div id="spot-word" class="mt-1.5 sm:mt-2 text-xl sm:text-3xl font-bold text-rose-500 tracking-wide">
+                        <span class="underline decoration-4 decoration-amber-400">A</span>pel
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid Kartu Alfabet A - Z -->
+            <div id="alphabet-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-7 gap-2 sm:gap-3 w-full max-w-4xl pb-4">
+                <!-- Diisi secara dinamis oleh JavaScript -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODE 2: BELAJAR SUKU KATA                  -->
+        <!-- ========================================== -->
+        <section id="view-sukukata" class="hidden w-full flex flex-col items-center animate-pop">
+            <!-- Panggung Penggabungan Suku Kata -->
+            <div class="bg-white/95 border-4 sm:border-8 border-emerald-400 rounded-3xl p-4 sm:p-8 shadow-2xl w-full max-w-2xl mb-4 sm:mb-6 flex flex-col items-center relative">
+                <!-- Tombol Ulangi Suara -->
+                <button onclick="playSyllableMerge(true)" class="absolute -top-4 -right-2 sm:-top-5 sm:-right-3 btn-toy bg-amber-400 border-amber-600 text-white w-11 h-11 sm:w-14 sm:h-14 rounded-full shadow-lg flex items-center justify-center text-2xl sm:text-3xl pulse-glow">
+                    🔊
+                </button>
+
+                <!-- Visual Animasi Penggabungan -->
+                <div class="flex items-center justify-center gap-1.5 sm:gap-4 my-1 sm:my-2">
+                    <!-- Huruf Konsonan -->
+                    <div id="syl-box-c" class="w-16 h-20 sm:w-28 sm:h-32 bg-sky-100 border-4 border-sky-400 rounded-2xl flex items-center justify-center text-4xl sm:text-7xl font-bold text-sky-600 shadow-md">
+                        B
+                    </div>
+                    
+                    <span class="text-2xl sm:text-4xl font-bold text-slate-400">+</span>
+                    
+                    <!-- Huruf Vokal -->
+                    <div id="syl-box-v" class="w-16 h-20 sm:w-28 sm:h-32 bg-rose-100 border-4 border-rose-400 rounded-2xl flex items-center justify-center text-4xl sm:text-7xl font-bold text-rose-500 shadow-md">
+                        A
+                    </div>
+
+                    <span class="text-2xl sm:text-4xl font-bold text-slate-400">=</span>
+
+                    <!-- Hasil Gabungan Suku Kata -->
+                    <div id="syl-box-result" onclick="playSyllableMerge(true)" class="cursor-pointer px-4 h-20 sm:px-8 sm:h-32 bg-amber-300 border-4 border-amber-500 rounded-3xl flex items-center justify-center text-4xl sm:text-7xl font-bold text-slate-800 shadow-xl hover:scale-105 active:scale-95 transition-transform">
+                        BA
+                    </div>
+                </div>
+
+                <!-- Baris Cepat (ba - bi - bu - be - bo) -->
+                <div class="mt-3 sm:mt-4 flex flex-wrap justify-center gap-2">
+                    <button onclick="playAllVowelsForConsonant()" class="btn-toy bg-purple-500 hover:bg-purple-400 border-purple-700 text-white px-4 py-2 rounded-2xl font-bold text-sm sm:text-lg flex items-center gap-1.5 shadow">
+                        <span>🎶</span> Baca: <span id="all-vowels-preview">BA - BI - BU - BE - BO</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Panel Pemilihan Konsonan & Vokal (Tuts Piano Warna-Warni) -->
+            <div class="w-full max-w-3xl space-y-3 sm:space-y-4">
+                <!-- Pilih Konsonan -->
+                <div class="bg-white/85 p-3 sm:p-4 rounded-3xl border-4 border-sky-200">
+                    <div class="text-center text-sky-700 font-bold text-xs sm:text-base mb-2">1. Pilih Huruf Depan</div>
+                    <div id="consonant-keys" class="flex flex-wrap justify-center gap-1.5 sm:gap-3">
+                        <!-- B, C, D, G, J, K, L, M, N, P, R, S, T -->
+                    </div>
+                </div>
+
+                <!-- Pilih Vokal -->
+                <div class="bg-white/85 p-3 sm:p-4 rounded-3xl border-4 border-rose-200">
+                    <div class="text-center text-rose-600 font-bold text-xs sm:text-base mb-2">2. Pilih Huruf Vokal (a, i, u, e, o)</div>
+                    <div id="vowel-keys" class="flex justify-center gap-2 sm:gap-4">
+                        <!-- A, I, U, E, O -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODE 3: RANGKAI KATA BERGAMBAR             -->
+        <!-- ========================================== -->
+        <section id="view-rangkaikata" class="hidden w-full flex flex-col items-center animate-pop">
+            <div class="bg-white/95 border-4 sm:border-8 border-amber-400 rounded-3xl p-4 sm:p-8 shadow-2xl w-full max-w-xl flex flex-col items-center relative">
+                
+                <!-- Tombol Ulangi Suara Kata -->
+                <button onclick="speakCurrentWordChallenge()" class="absolute -top-4 -right-2 sm:-top-5 sm:-right-3 btn-toy bg-sky-400 border-sky-600 text-white w-11 h-11 sm:w-14 sm:h-14 rounded-full shadow-lg flex items-center justify-center text-2xl sm:text-3xl pulse-glow">
+                    🔊
+                </button>
+
+                <!-- Gambar Objek Besar -->
+                <div onclick="speakCurrentWordChallenge()" class="cursor-pointer w-28 h-28 sm:w-44 sm:h-44 bg-amber-50 border-4 border-amber-200 rounded-3xl flex items-center justify-center text-6xl sm:text-8xl shadow-inner mb-4 sm:mb-5 animate-float">
+                    <span id="word-emoji">⚽</span>
+                </div>
+
+                <!-- Kotak Suku Kata (1 Terisi, 1 Kosong atau sebaliknya) -->
+                <div class="flex items-center justify-center gap-2.5 sm:gap-4 mb-5 sm:mb-6">
+                    <div id="slot-0" class="w-24 h-16 sm:w-36 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl font-bold shadow-md transition-all">
+                        BO
+                    </div>
+                    <span class="text-2xl sm:text-3xl font-bold text-slate-300">-</span>
+                    <div id="slot-1" class="w-24 h-16 sm:w-36 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl font-bold shadow-md transition-all">
+                        ?
+                    </div>
+                </div>
+
+                <!-- Pilihan Kartu Suku Kata -->
+                <div id="syllable-choices" class="grid grid-cols-3 gap-2.5 sm:gap-4 w-full">
+                    <!-- Diisi JS -->
+                </div>
+
+                <!-- Tombol Lanjut (Muncul setelah benar) -->
+                <button id="btn-next-word" onclick="nextWordChallenge()" class="hidden mt-5 sm:mt-6 btn-toy bg-emerald-500 hover:bg-emerald-400 border-emerald-700 text-white text-lg sm:text-2xl font-bold px-6 py-2.5 sm:px-8 sm:py-3 rounded-2xl shadow-lg flex items-center gap-2 animate-bounce">
+                    <span>Soal Berikutnya</span> <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- MODE 4: GAME SERU - BALON HURUF            -->
+        <!-- ========================================== -->
+        <section id="view-balon" class="hidden w-full flex-1 flex flex-col items-center">
+            <!-- Panel Target Misi -->
+            <div class="z-20 bg-white/95 border-4 border-orange-400 rounded-3xl px-3.5 py-2 sm:px-5 sm:py-3 shadow-xl flex items-center gap-2.5 sm:gap-4 mb-2 w-full max-w-md justify-between">
+                <button onclick="speakBalloonTarget()" class="btn-toy bg-amber-400 border-amber-600 text-white w-11 h-11 sm:w-12 sm:h-12 rounded-2xl flex items-center justify-center text-xl sm:text-2xl pulse-glow shrink-0">
+                    🔊
+                </button>
+                <div class="text-center">
+                    <div class="text-[11px] sm:text-sm font-bold text-orange-500 uppercase tracking-wider">Pecahkan Balon:</div>
+                    <div class="text-xl sm:text-3xl font-bold text-slate-800 flex items-center justify-center gap-1.5">
+                        <span>Huruf</span>
+                        <span id="balloon-target-text" class="bg-orange-500 text-white px-3 py-0.5 rounded-xl shadow">M</span>
+                    </div>
+                </div>
+                <div class="border-l-2 border-slate-200 pl-2.5 sm:pl-3 text-center shrink-0">
+                    <div class="text-[11px] font-bold text-slate-400">Benar</div>
+                    <div id="balloon-hits" class="text-xl sm:text-2xl font-bold text-emerald-600">0/5</div>
+                </div>
+            </div>
+
+            <!-- Area Terbang Balon (Responsif mengisi tinggi layar HP) -->
+            <div id="balloon-arena" class="relative w-full flex-1 min-h-[55dvh] sm:min-h-[440px] max-w-4xl bg-sky-200/40 border-4 border-dashed border-sky-300 rounded-3xl overflow-hidden shadow-inner">
+                <!-- Balon-balon akan muncul di sini -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MODAL KOLEKSI STIKER HEWAN LUCU -->
+    <div id="sticker-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white border-8 border-purple-400 rounded-3xl p-6 max-w-lg w-full shadow-2xl animate-pop">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-2xl sm:text-3xl font-bold text-purple-700 flex items-center gap-2">
+                    <span>🏅</span> Stiker Pintar
+                </h3>
+                <button onclick="closeStickerModal()" class="btn-toy bg-rose-500 border-rose-700 text-white w-10 h-10 rounded-xl font-bold text-xl">✕</button>
+            </div>
+            <p class="text-slate-600 mb-4 text-sm sm:text-base">Kumpulkan bintang ⭐ untuk membuka semua stiker hewan lucu!</p>
+            
+            <div id="sticker-grid" class="grid grid-cols-4 gap-3 mb-4">
+                <!-- Diisi dinamis oleh JS -->
+            </div>
+
+            <button onclick="closeStickerModal()" class="w-full btn-toy bg-purple-500 border-purple-700 text-white font-bold py-3 rounded-2xl text-lg">
+                Tutup
+            </button>
+        </div>
+    </div>
+
+    <!-- FOOTER SINGKAT -->
+    <footer class="relative z-10 text-center py-2 text-xs sm:text-sm text-sky-800/70 font-medium">
+        Belajar Membaca Ceria untuk Anak TK 🎈
+    </footer>
+
+    <!-- LOGIKA JAVASCRIPT INTERAKTIF -->
+    <script>
+        // ==========================================
+        // 1. DATA PEMBELAJARAN ANAK TK (BAHASA INDONESIA)
+        // ==========================================
+        const ALPHABET_DATA = [
+            { letter: 'A', lower: 'a', word: 'Apel', emoji: '🍎', color: 'bg-rose-400 border-rose-600' },
+            { letter: 'B', lower: 'b', word: 'Bola', emoji: '⚽', color: 'bg-sky-400 border-sky-600' },
+            { letter: 'C', lower: 'c', word: 'Ceri', emoji: '🍒', color: 'bg-red-400 border-red-600' },
+            { letter: 'D', lower: 'd', word: 'Domba', emoji: '🐑', color: 'bg-emerald-400 border-emerald-600' },
+            { letter: 'E', lower: 'e', word: 'Elang', emoji: '🦅', color: 'bg-amber-400 border-amber-600' },
+            { letter: 'F', lower: 'f', word: 'Foto', emoji: '📷', color: 'bg-purple-400 border-purple-600' },
+            { letter: 'G', lower: 'g', word: 'Gajah', emoji: '🐘', color: 'bg-indigo-400 border-indigo-600' },
+            { letter: 'H', lower: 'h', word: 'Harimau', emoji: '🐯', color: 'bg-orange-400 border-orange-600' },
+            { letter: 'I', lower: 'i', word: 'Ikan', emoji: '🐟', color: 'bg-cyan-400 border-cyan-600' },
+            { letter: 'J', lower: 'j', word: 'Jeruk', emoji: '🍊', color: 'bg-amber-500 border-amber-700' },
+            { letter: 'K', lower: 'k', word: 'Kucing', emoji: '🐱', color: 'bg-pink-400 border-pink-600' },
+            { letter: 'L', lower: 'l', word: 'Lumba-lumba', emoji: '🐬', color: 'bg-blue-400 border-blue-600' },
+            { letter: 'M', lower: 'm', word: 'Monyet', emoji: '🐵', color: 'bg-yellow-500 border-yellow-700' },
+            { letter: 'N', lower: 'n', word: 'Nanas', emoji: '🍍', color: 'bg-lime-500 border-lime-700' },
+            { letter: 'O', lower: 'o', word: 'Obat', emoji: '💊', color: 'bg-teal-400 border-teal-600' },
+            { letter: 'P', lower: 'p', word: 'Pisang', emoji: '🍌', color: 'bg-yellow-400 border-yellow-600' },
+            { letter: 'Q', lower: 'q', word: 'Quran', emoji: '📖', color: 'bg-emerald-500 border-emerald-700' },
+            { letter: 'R', lower: 'r', word: 'Rusa', emoji: '🦌', color: 'bg-orange-500 border-orange-700' },
+            { letter: 'S', lower: 's', word: 'Sapi', emoji: '🐄', color: 'bg-sky-500 border-sky-700' },
+            { letter: 'T', lower: 't', word: 'Topi', emoji: '🎩', color: 'bg-violet-400 border-violet-600' },
+            { letter: 'U', lower: 'u', word: 'Ular', emoji: '🐍', color: 'bg-green-500 border-green-700' },
+            { letter: 'V', lower: 'v', word: 'Vas Bunga', emoji: '🏺', color: 'bg-fuchsia-400 border-fuchsia-600' },
+            { letter: 'W', lower: 'w', word: 'Wortel', emoji: '🥕', color: 'bg-orange-400 border-orange-600' },
+            { letter: 'X', lower: 'x', word: 'Xilofon', emoji: '🎶', color: 'bg-indigo-500 border-indigo-700' },
+            { letter: 'Y', lower: 'y', word: 'Yoyo', emoji: '🪀', color: 'bg-rose-500 border-rose-700' },
+            { letter: 'Z', lower: 'z', word: 'Zebra', emoji: '🦓', color: 'bg-slate-500 border-slate-700' }
+        ];
+
+        const CONSONANTS = ['B', 'C', 'D', 'G', 'J', 'K', 'L', 'M', 'N', 'P', 'R', 'S', 'T'];
+        const VOWELS = ['A', 'I', 'U', 'E', 'O'];
+
+        const WORD_CHALLENGES = [
+            { word: 'BOLA', syl: ['BO', 'LA'], emoji: '⚽', distractors: ['MA', 'KU'] },
+            { word: 'BUKU', syl: ['BU', 'KU'], emoji: '📘', distractors: ['SA', 'PI'] },
+            { word: 'MATA', syl: ['MA', 'TA'], emoji: '👀', distractors: ['BO', 'LI'] },
+            { word: 'SAPI', syl: ['SA', 'PI'], emoji: '🐄', distractors: ['KU', 'DA'] },
+            { word: 'KUDA', syl: ['KU', 'DA'], emoji: '🐴', distractors: ['BA', 'JU'] },
+            { word: 'BAJU', syl: ['BA', 'JU'], emoji: '👕', distractors: ['TO', 'PI'] },
+            { word: 'TOPI', syl: ['TO', 'PI'], emoji: '👒', distractors: ['RO', 'TI'] },
+            { word: 'ROTI', syl: ['RO', 'TI'], emoji: '🍞', distractors: ['SU', 'SU'] },
+            { word: 'SUSU', syl: ['SU', 'SU'], emoji: '🥛', distractors: ['GI', 'GI'] },
+            { word: 'GIGI', syl: ['GI', 'GI'], emoji: '🦷', distractors: ['JA', 'RI'] },
+            { word: 'JARI', syl: ['JA', 'RI'], emoji: '🖐️', distractors: ['KA', 'KI'] },
+            { word: 'KAKI', syl: ['KA', 'KI'], emoji: '🦶', distractors: ['PA', 'LU'] }
+        ];
+
+        const STICKER_REWARDS = [
+            { name: 'Anak Hebat', emoji: '🌟', reqStars: 0 },
+            { name: 'Kucing Manis', emoji: '🐱', reqStars: 2 },
+            { name: 'Anjing Ceria', emoji: '🐶', reqStars: 4 },
+            { name: 'Kelinci Lucu', emoji: '🐰', reqStars: 6 },
+            { name: 'Panda Gemas', emoji: '🐼', reqStars: 9 },
+            { name: 'Singa Pemberani', emoji: '🦁', reqStars: 12 },
+            { name: 'Gajah Pintar', emoji: '🐘', reqStars: 15 },
+            { name: 'Juara Membaca', emoji: '👑', reqStars: 20 }
+        ];
+
+        // ==========================================
+        // 2. STATE APLIKASI
+        // ==========================================
+        let currentView = 'menu';
+        let stars = 0;
+
+        // State Mode 1: Kenal Huruf
+        let currentLetterObj = ALPHABET_DATA[0];
+
+        // State Mode 2: Suku Kata
+        let currentConsonant = 'B';
+        let currentVowel = 'A';
+
+        // State Mode 3: Rangkai Kata
+        let wordIndex = 0;
+        let currentChallenge = null;
+        let missingSlotIndex = 1;
+        let wordSolved = false;
+
+        // State Mode 4: Game Balon
+        let balloonTarget = 'M';
+        let balloonHits = 0;
+        let balloonInterval = null;
+        let activeBalloons = [];
+
+        // ==========================================
+        // 3. SISTEM AUDIO (AI NATURAL TTS + SMART FALLBACK + SFX)
+        // ==========================================
+        let audioCtx = null;
+        let currentAudioElement = null;
+        let speechSessionId = 0; // Mencegah tumpang tindih antrean suara
+        const ttsAudioCache = new Map(); // Cache audio WAV agar pemutaran ulang instan
+
+        // Karakter Pemandu Suara Ramah Anak TK
+        const VOICE_PERSONAS = [
+            {
+                id: 'ibu_guru',
+                name: 'Ibu Guru',
+                avatar: '👩‍🏫',
+                geminiVoice: 'Sulafat', // Hangat, lembut, dan keibuan
+                stylePrompt: 'Ucapkan dengan suara ibu guru TK Indonesia yang sangat hangat, lembut, sabar, ramah anak usia 4 tahun, pelafalan jelas, ekspresif dan penuh kasih sayang',
+                pitch: 1.08,
+                rate: 0.93
+            },
+            {
+                id: 'kakak_ceria',
+                name: 'Kakak Ceria',
+                avatar: '🧚‍♀️',
+                geminiVoice: 'Leda', // Ceria, muda, dan bersemangat
+                stylePrompt: 'Ucapkan dengan suara kakak perempuan Indonesia yang ceria, ceria penuh semangat, ramah anak TK, intonasi hidup dan menyenangkan',
+                pitch: 1.14,
+                rate: 0.96
+            }
+        ];
+        let currentPersonaIndex = 0;
+
+        function initAudio() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+        }
+
+        // Unlock otomatis AudioContext & SpeechSynthesis pada sentuhan pertama layar HP (iOS Safari & Android Chrome)
+        function unlockMobileAudio() {
+            initAudio();
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+            document.removeEventListener('touchstart', unlockMobileAudio);
+            document.removeEventListener('click', unlockMobileAudio);
+        }
+        document.addEventListener('touchstart', unlockMobileAudio, { passive: true });
+        document.addEventListener('click', unlockMobileAudio, { passive: true });
+
+        // Kontrol Indikator Visual Gelombang Suara & Maskot Berbicara
+        function setSpeakingVisual(isSpeaking) {
+            const waveEl = document.getElementById('voice-wave');
+            const mascotEl = document.getElementById('menu-mascot');
+            if (waveEl) {
+                waveEl.classList.toggle('is-speaking', isSpeaking);
+            }
+            if (mascotEl) {
+                mascotEl.classList.toggle('mascot-speaking', isSpeaking);
+            }
+        }
+
+        // Ganti Karakter Suara (Ibu Guru <-> Kakak Ceria)
+        function toggleVoicePersona() {
+            playSoundEffect('click');
+            currentPersonaIndex = (currentPersonaIndex + 1) % VOICE_PERSONAS.length;
+            const persona = VOICE_PERSONAS[currentPersonaIndex];
+            document.getElementById('persona-avatar').textContent = persona.avatar;
+            document.getElementById('persona-name').textContent = persona.name;
+            speakText(`Halo adik! Sekarang kamu belajar bersama ${persona.name}!`);
+        }
+
+        function testVoiceGuide() {
+            playSoundEffect('click');
+            const persona = VOICE_PERSONAS[currentPersonaIndex];
+            speakText(`Halo sayang! ${persona.name} siap menemani kamu belajar membaca hari ini. Semangat ya!`);
+        }
+
+        // Efek suara sintetis ceria tanpa file eksternal (volume lembut agar tidak menabrak suara)
+        function playSoundEffect(type) {
+            try {
+                initAudio();
+                const now = audioCtx.currentTime;
+                const osc = audioCtx.createOscillator();
+                const gain = audioCtx.createGain();
+                osc.connect(gain);
+                gain.connect(audioCtx.destination);
+
+                if (type === 'click') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(520, now);
+                    osc.frequency.exponentialRampToValueAtTime(780, now + 0.07);
+                    gain.gain.setValueAtTime(0.14, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.07);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'pop') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(320, now);
+                    osc.frequency.exponentialRampToValueAtTime(880, now + 0.11);
+                    gain.gain.setValueAtTime(0.2, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.11);
+                    osc.start(now);
+                    osc.stop(now + 0.11);
+                } else if (type === 'correct') {
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const o = audioCtx.createOscillator();
+                        const g = audioCtx.createGain();
+                        o.type = 'triangle';
+                        o.connect(g);
+                        g.connect(audioCtx.destination);
+                        o.frequency.setValueAtTime(freq, now + idx * 0.08);
+                        g.gain.setValueAtTime(0.18, now + idx * 0.08);
+                        g.gain.exponentialRampToValueAtTime(0.01, now + idx * 0.08 + 0.22);
+                        o.start(now + idx * 0.08);
+                        o.stop(now + idx * 0.08 + 0.22);
+                    });
+                } else if (type === 'wrong') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.linearRampToValueAtTime(185, now + 0.22);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 0.22);
+                    osc.start(now);
+                    osc.stop(now + 0.22);
+                }
+            } catch (e) {
+                console.warn('AudioContext tidak didukung:', e);
+            }
+        }
+
+        // Konversi Base64 PCM16 (24kHz) dari Gemini TTS menjadi Blob WAV yang siap diputar
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWavBlob(pcm16Array, sampleRate = 24000) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const byteRate = (sampleRate * numChannels * bitsPerSample) / 8;
+            const blockAlign = (numChannels * bitsPerSample) / 8;
+            const dataSize = pcm16Array.length * 2;
+            const buffer = new ArrayBuffer(44 + dataSize);
+            const view = new DataView(buffer);
+
+            const writeStr = (offset, str) => {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+            };
+
+            writeStr(0, 'RIFF');
+            view.setUint32(4, 36 + dataSize, true);
+            writeStr(8, 'WAVE');
+            writeStr(12, 'fmt ');
+            view.setUint32(16, 16, true);
+            view.setUint16(20, 1, true); // PCM
+            view.setUint16(22, numChannels, true);
+            view.setUint32(24, sampleRate, true);
+            view.setUint32(28, byteRate, true);
+            view.setUint16(32, blockAlign, true);
+            view.setUint16(34, bitsPerSample, true);
+            writeStr(36, 'data');
+            view.setUint32(40, dataSize, true);
+
+            let offset = 44;
+            for (let i = 0; i < pcm16Array.length; i++, offset += 2) {
+                view.setInt16(offset, pcm16Array[i], true);
+            }
+
+            return new Blob([buffer], { type: 'audio/wav' });
+        }
+
+        // Mengambil audio natural dari Gemini 2.5 Flash TTS dengan Exponential Backoff & Caching
+        async function fetchGeminiNaturalAudio(text, persona) {
+            const cacheKey = `${persona.id}::${text}`;
+            if (ttsAudioCache.has(cacheKey)) {
+                return ttsAudioCache.get(cacheKey);
+            }
+
+            const apiKey = ""; // Disediakan otomatis oleh runtime Canvas
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${apiKey}`;
+
+            const payload = {
+                contents: [{
+                    parts: [{ text: `${persona.stylePrompt}: "${text}"` }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: persona.geminiVoice }
+                        }
+                    }
+                }
+            };
+
+            const delays = [600, 1200, 2400];
+            for (let attempt = 0; attempt <= delays.length; attempt++) {
+                try {
+                    const response = await fetch(apiUrl, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (!response.ok) {
+                        throw new Error(`HTTP ${response.status}`);
+                    }
+
+                    const result = await response.json();
+                    const part = result?.candidates?.[0]?.content?.parts?.[0];
+                    const audioData = part?.inlineData?.data;
+                    const mimeType = part?.inlineData?.mimeType || '';
+
+                    if (audioData && mimeType.startsWith('audio/')) {
+                        const rateMatch = mimeType.match(/rate=(\d+)/);
+                        const sampleRate = rateMatch ? parseInt(rateMatch[1], 10) : 24000;
+                        const pcmBuffer = base64ToArrayBuffer(audioData);
+                        const pcm16 = new Int16Array(pcmBuffer);
+                        const wavBlob = pcmToWavBlob(pcm16, sampleRate);
+                        const audioUrl = URL.createObjectURL(wavBlob);
+
+                        ttsAudioCache.set(cacheKey, audioUrl);
+                        return audioUrl;
+                    }
+                    return null;
+                } catch (err) {
+                    if (attempt < delays.length) {
+                        await new Promise(res => setTimeout(res, delays[attempt]));
+                    } else {
+                        return null;
+                    }
+                }
+            }
+            return null;
+        }
+
+        // Memilih suara Web Speech API terbaik (Neural / Natural / Google Indonesia)
+        function getBestIndonesianVoice() {
+            if (!('speechSynthesis' in window)) return null;
+            const voices = window.speechSynthesis.getVoices();
+            const idVoices = voices.filter(v =>
+                v.lang.toLowerCase().includes('id-id') ||
+                v.lang.toLowerCase() === 'id' ||
+                v.name.toLowerCase().includes('indonesia')
+            );
+
+            if (idVoices.length === 0) return null;
+
+            // Urutan prioritas suara paling natural di browser modern
+            const preferredKeywords = ['natural', 'neural', 'gadis', 'google', 'online', 'female', 'wanita'];
+            for (const kw of preferredKeywords) {
+                const match = idVoices.find(v => v.name.toLowerCase().includes(kw));
+                if (match) return match;
+            }
+            return idVoices[0];
+        }
+
+        // Normalisasi pelafalan Bahasa Indonesia agar tidak kaku/salah baca di TTS
+        function normalizeIndonesianSpeech(rawText) {
+            return rawText
+                .replace(/\.\.\./g, ',') // Ubah elipsis menjadi jeda koma alami
+                .replace(/\bE\b/g, 'É')
+                .replace(/\bC\b/g, 'Cé')
+                .replace(/\bG\b/g, 'Gé')
+                .replace(/\bJ\b/g, 'Jé')
+                .replace(/\bP\b/g, 'Pé')
+                .replace(/\bT\b/g, 'Té')
+                .replace(/\bV\b/g, 'Vé');
+        }
+
+        // Pemutar suara fallback ber-frasa (memecah kalimat agar intonasi bernapas alami)
+        function playSmartWebSpeech(text, persona, currentSession, rateOverride) {
+            if (!('speechSynthesis' in window)) {
+                setSpeakingVisual(false);
+                return;
+            }
+
+            window.speechSynthesis.cancel();
+            const cleaned = normalizeIndonesianSpeech(text);
+            // Pecah berdasarkan tanda seru, tanya, titik, atau koma panjang agar jeda terdengar alami
+            const clauses = cleaned
+                .split(/(?<=[!?,])\s+/)
+                .map(s => s.trim())
+                .filter(Boolean);
+
+            const bestVoice = getBestIndonesianVoice();
+            let index = 0;
+
+            function speakNextClause() {
+                if (currentSession !== speechSessionId) return;
+                if (index >= clauses.length) {
+                    setSpeakingVisual(false);
+                    return;
+                }
+
+                const clause = clauses[index];
+                const utterance = new SpeechSynthesisUtterance(clause);
+                utterance.lang = 'id-ID';
+                if (bestVoice) utterance.voice = bestVoice;
+
+                // Variasi ekspresi alami: nada naik sedikit di kalimat seru/tanya
+                const isExcited = clause.endsWith('!');
+                const isQuestion = clause.endsWith('?');
+                const basePitch = persona.pitch;
+                utterance.pitch = isExcited ? basePitch + 0.05 : (isQuestion ? basePitch + 0.04 : basePitch);
+                utterance.rate = rateOverride || persona.rate;
+
+                utterance.onstart = () => {
+                    if (currentSession === speechSessionId) setSpeakingVisual(true);
+                };
+
+                utterance.onend = () => {
+                    index++;
+                    if (index < clauses.length && currentSession === speechSessionId) {
+                        // Jeda napas pendek antar frasa (130ms) agar tidak terburu-buru seperti robot
+                        setTimeout(speakNextClause, 130);
+                    } else if (currentSession === speechSessionId) {
+                        setSpeakingVisual(false);
+                    }
+                };
+
+                utterance.onerror = () => {
+                    if (currentSession === speechSessionId) setSpeakingVisual(false);
+                };
+
+                window.speechSynthesis.speak(utterance);
+            }
+
+            speakNextClause();
+        }
+
+        // Hentikan semua suara yang sedang berjalan
+        function stopAllVoiceOver() {
+            speechSessionId++;
+            if (currentAudioElement) {
+                currentAudioElement.pause();
+                currentAudioElement.currentTime = 0;
+                currentAudioElement = null;
+            }
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+            }
+            setSpeakingVisual(false);
+        }
+
+        // Fungsi Utama Voice Over (Prioritas: Gemini Natural TTS -> Fallback Smart Web Speech)
+        async function speakText(text, options = {}) {
+            const rateOverride = typeof options === 'number' ? options : options.rate;
+            stopAllVoiceOver();
+            const mySession = speechSessionId;
+            const persona = VOICE_PERSONAS[currentPersonaIndex];
+
+            setSpeakingVisual(true);
+
+            // Coba ambil suara AI natural (instan jika sudah ada di cache)
+            const aiAudioUrl = await fetchGeminiNaturalAudio(text, persona);
+            if (mySession !== speechSessionId) return; // Sudah digantikan klik baru
+
+            if (aiAudioUrl) {
+                const audio = new Audio(aiAudioUrl);
+                currentAudioElement = audio;
+                audio.onended = () => {
+                    if (mySession === speechSessionId) {
+                        setSpeakingVisual(false);
+                        currentAudioElement = null;
+                    }
+                };
+                audio.onerror = () => {
+                    if (mySession === speechSessionId) {
+                        playSmartWebSpeech(text, persona, mySession, rateOverride);
+                    }
+                };
+                try {
+                    await audio.play();
+                    return;
+                } catch (e) {
+                    // Jika autoplay diblokir browser, lanjut ke fallback
+                }
+            }
+
+            // Fallback ke Web Speech API yang dioptimalkan dengan jeda & intonasi alami
+            playSmartWebSpeech(text, persona, mySession, rateOverride);
+        }
+
+        // Pastikan daftar voice dimuat sejak awal
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.getVoices();
+            window.speechSynthesis.onvoiceschanged = () => window.speechSynthesis.getVoices();
+        }
+
+        // ==========================================
+        // 4. NAVIGASI & SISTEM BINTANG
+        // ==========================================
+        function navigateTo(view) {
+            playSoundEffect('click');
+            stopBalloonGame();
+            stopAllVoiceOver();
+
+            // Sembunyikan semua section
+            ['menu', 'huruf', 'sukukata', 'rangkaikata', 'balon'].forEach(v => {
+                document.getElementById(`view-${v}`).classList.add('hidden');
+            });
+
+            // Tampilkan section tujuan
+            document.getElementById(`view-${view}`).classList.remove('hidden');
+            currentView = view;
+
+            // Atur tombol Home di header
+            const btnHome = document.getElementById('btn-home');
+            if (view === 'menu') {
+                btnHome.classList.add('hidden');
+            } else {
+                btnHome.classList.remove('hidden');
+            }
+
+            // Inisialisasi masing-masing mode
+            if (view === 'huruf') {
+                initAlphabetMode();
+                speakText('Ayo kenal huruf! Ketuk huruf warna-warni yang kamu suka ya.');
+            } else if (view === 'sukukata') {
+                initSyllableMode();
+                speakText('Ayo belajar suku kata! Pilih huruf depan, lalu pilih huruf vokal.');
+            } else if (view === 'rangkaikata') {
+                initWordChallengeMode();
+            } else if (view === 'balon') {
+                initBalloonGame();
+            }
+        }
+
+        function addStars(amount) {
+            stars += amount;
+            document.getElementById('star-score').textContent = stars;
+            updateStickerCount();
+            launchConfetti();
+        }
+
+        function updateStickerCount() {
+            const unlocked = STICKER_REWARDS.filter(s => stars >= s.reqStars).length;
+            document.getElementById('sticker-count').textContent = unlocked;
+        }
+
+        function openStickerModal() {
+            playSoundEffect('click');
+            const grid = document.getElementById('sticker-grid');
+            grid.innerHTML = '';
+
+            STICKER_REWARDS.forEach(s => {
+                const isUnlocked = stars >= s.reqStars;
+                const card = document.createElement('div');
+                card.className = `p-3 rounded-2xl border-4 flex flex-col items-center justify-center text-center transition-transform ${
+                    isUnlocked 
+                    ? 'bg-amber-50 border-amber-400 cursor-pointer hover:scale-105' 
+                    : 'bg-slate-100 border-slate-300 opacity-60'
+                }`;
+                
+                if (isUnlocked) {
+                    card.onclick = () => {
+                        playSoundEffect('pop');
+                        speakText(`Stiker ${s.name}!`);
+                    };
+                }
+
+                card.innerHTML = `
+                    <div class="text-4xl sm:text-5xl mb-1">${isUnlocked ? s.emoji : '🔒'}</div>
+                    <div class="text-xs font-bold text-slate-700">${isUnlocked ? s.name : s.reqStars + ' ⭐'}</div>
+                `;
+                grid.appendChild(card);
+            });
+
+            document.getElementById('sticker-modal').classList.remove('hidden');
+        }
+
+        function closeStickerModal() {
+            playSoundEffect('click');
+            document.getElementById('sticker-modal').classList.add('hidden');
+        }
+
+        // ==========================================
+        // 5. MODE 1: KENAL HURUF (A - Z)
+        // ==========================================
+        function initAlphabetMode() {
+            const grid = document.getElementById('alphabet-grid');
+            if (grid.children.length > 0) return; // Sudah di-render
+
+            ALPHABET_DATA.forEach(item => {
+                const btn = document.createElement('button');
+                btn.className = `btn-toy ${item.color} text-white rounded-2xl p-2.5 sm:p-3 shadow-md flex flex-col items-center justify-center hover:brightness-105`;
+                btn.innerHTML = `
+                    <span class="text-2xl sm:text-3xl font-bold leading-tight">${item.letter}${item.lower}</span>
+                    <span class="text-xl sm:text-2xl mt-0.5">${item.emoji}</span>
+                `;
+                btn.onclick = () => selectLetter(item, btn);
+                grid.appendChild(btn);
+            });
+        }
+
+        function selectLetter(item, btnElement) {
+            playSoundEffect('pop');
+            currentLetterObj = item;
+
+            // Animasi kartu sorotan
+            const spotlight = document.getElementById('letter-spotlight');
+            spotlight.classList.remove('animate-pop');
+            void spotlight.offsetWidth; // Trigger reflow
+            spotlight.classList.add('animate-pop');
+
+            if (btnElement) {
+                btnElement.classList.add('animate-wiggle');
+                setTimeout(() => btnElement.classList.remove('animate-wiggle'), 500);
+            }
+
+            // Perbarui teks & ikon
+            document.getElementById('spot-letter').textContent = `${item.letter}${item.lower}`;
+            document.getElementById('spot-emoji').textContent = item.emoji;
+            
+            const restOfWord = item.word.slice(1);
+            document.getElementById('spot-word').innerHTML = `<span class="underline decoration-4 decoration-amber-400">${item.letter}</span>${restOfWord}`;
+
+            // Bacakan huruf dan benda dengan ekspresi ramah
+            speakText(`Huruf ${item.letter}! Untuk ${item.word}!`);
+        }
+
+        function replayCurrentLetter() {
+            playSoundEffect('click');
+            speakText(`Huruf ${currentLetterObj.letter}! Untuk ${currentLetterObj.word}!`);
+        }
+
+        // ==========================================
+        // 6. MODE 2: BELAJAR SUKU KATA
+        // ==========================================
+        function initSyllableMode() {
+            const cContainer = document.getElementById('consonant-keys');
+            const vContainer = document.getElementById('vowel-keys');
+
+            if (cContainer.children.length === 0) {
+                CONSONANTS.forEach(c => {
+                    const btn = document.createElement('button');
+                    btn.className = 'btn-toy bg-sky-400 hover:bg-sky-300 border-sky-600 text-white w-12 h-12 sm:w-14 sm:h-14 rounded-2xl text-2xl sm:text-3xl font-bold shadow';
+                    btn.textContent = c;
+                    btn.onclick = () => {
+                        currentConsonant = c;
+                        playSyllableMerge(true);
+                    };
+                    cContainer.appendChild(btn);
+                });
+            }
+
+            if (vContainer.children.length === 0) {
+                const vowelColors = [
+                    'bg-rose-400 border-rose-600',
+                    'bg-amber-400 border-amber-600',
+                    'bg-emerald-400 border-emerald-600',
+                    'bg-purple-400 border-purple-600',
+                    'bg-orange-400 border-orange-600'
+                ];
+                VOWELS.forEach((v, i) => {
+                    const btn = document.createElement('button');
+                    btn.className = `btn-toy ${vowelColors[i]} text-white w-14 h-14 sm:w-16 sm:h-16 rounded-2xl text-2xl sm:text-3xl font-bold shadow`;
+                    btn.textContent = v;
+                    btn.onclick = () => {
+                        currentVowel = v;
+                        playSyllableMerge(true);
+                    };
+                    vContainer.appendChild(btn);
+                });
+            }
+
+            playSyllableMerge(false);
+        }
+
+        // Helper agar pengucapan ejaan Bahasa Indonesia akurat di Web Speech API
+        function formatIndonesianPhonetic(syllable) {
+            const lower = syllable.toLowerCase();
+            // Penyesuaian kecil agar TTS membaca suku kata pendek dengan natural
+            const map = {
+                'be': 'bé', 'ce': 'cé', 'de': 'dé', 'ge': 'gé', 'je': 'jé',
+                'ke': 'ké', 'le': 'lé', 'me': 'mé', 'ne': 'né', 'pe': 'pé',
+                're': 'ré', 'se': 'sé', 'te': 'té',
+                'ci': 'ci', 'cu': 'cu', 'ca': 'ca', 'co': 'co',
+                'si': 'si', 'su': 'su', 'sa': 'sa', 'so': 'so'
+            };
+            return map[lower] || lower;
+        }
+
+        function playSyllableMerge(withSpeech = true) {
+            playSoundEffect('pop');
+
+            const boxC = document.getElementById('syl-box-c');
+            const boxV = document.getElementById('syl-box-v');
+            const boxRes = document.getElementById('syl-box-result');
+
+            boxC.textContent = currentConsonant;
+            boxV.textContent = currentVowel;
+            const combined = currentConsonant + currentVowel;
+            boxRes.textContent = combined;
+
+            // Update preview baca semua
+            document.getElementById('all-vowels-preview').textContent = 
+                VOWELS.map(v => currentConsonant + v).join(' - ');
+
+            // Reset & jalankan animasi meluncur bergabung
+            boxC.classList.remove('merge-left');
+            boxV.classList.remove('merge-right');
+            boxRes.classList.remove('animate-pop');
+            void boxC.offsetWidth;
+            boxC.classList.add('merge-left');
+            boxV.classList.add('merge-right');
+            boxRes.classList.add('animate-pop');
+
+            if (withSpeech) {
+                const phonetic = formatIndonesianPhonetic(combined);
+                speakText(`${currentConsonant}, dan ${currentVowel}, dibaca... ${phonetic}!`);
+            }
+        }
+
+        function playAllVowelsForConsonant() {
+            playSoundEffect('click');
+            const list = VOWELS.map(v => formatIndonesianPhonetic(currentConsonant + v)).join('... ');
+            speakText(`Ayo baca bersama! ${list}!`);
+        }
+
+        // ==========================================
+        // 7. MODE 3: RANGKAI KATA BERGAMBAR
+        // ==========================================
+        function initWordChallengeMode() {
+            // Acak urutan soal
+            WORD_CHALLENGES.sort(() => Math.random() - 0.5);
+            wordIndex = 0;
+            loadWordChallenge();
+        }
+
+        function loadWordChallenge() {
+            wordSolved = false;
+            document.getElementById('btn-next-word').classList.add('hidden');
+            
+            currentChallenge = WORD_CHALLENGES[wordIndex % WORD_CHALLENGES.length];
+            missingSlotIndex = Math.random() < 0.5 ? 1 : 0; // Acak kotak mana yang kosong
+
+            document.getElementById('word-emoji').textContent = currentChallenge.emoji;
+
+            // Atur tampilan kedua slot suku kata
+            for (let i = 0; i < 2; i++) {
+                const slotEl = document.getElementById(`slot-${i}`);
+                if (i === missingSlotIndex) {
+                    slotEl.textContent = '?';
+                    slotEl.className = 'w-24 h-16 sm:w-36 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl font-bold border-4 border-dashed border-amber-500 bg-amber-50 text-amber-500 animate-pulse';
+                } else {
+                    slotEl.textContent = currentChallenge.syl[i];
+                    slotEl.className = 'w-24 h-16 sm:w-36 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl font-bold border-4 border-sky-400 bg-sky-100 text-sky-700 shadow-md';
+                }
+            }
+
+            // Buat 3 pilihan tombol (1 benar + 2 pengecoh)
+            const correctSyl = currentChallenge.syl[missingSlotIndex];
+            const choices = [correctSyl, ...currentChallenge.distractors.slice(0, 2)];
+            choices.sort(() => Math.random() - 0.5);
+
+            const choicesContainer = document.getElementById('syllable-choices');
+            choicesContainer.innerHTML = '';
+
+            const btnColors = [
+                'bg-rose-400 hover:bg-rose-300 border-rose-600',
+                'bg-sky-400 hover:bg-sky-300 border-sky-600',
+                'bg-purple-400 hover:bg-purple-300 border-purple-600'
+            ];
+
+            choices.forEach((syl, idx) => {
+                const btn = document.createElement('button');
+                btn.className = `btn-toy ${btnColors[idx]} text-white py-3.5 sm:py-5 rounded-2xl text-2xl sm:text-4xl font-bold shadow-lg`;
+                btn.textContent = syl;
+                btn.onclick = () => checkWordAnswer(syl, btn);
+                choicesContainer.appendChild(btn);
+            });
+
+            speakCurrentWordChallenge();
+        }
+
+        function speakCurrentWordChallenge() {
+            if (!currentChallenge) return;
+            speakText(`Gambar apa ini? Ayo rangkai kata... ${currentChallenge.word}!`);
+        }
+
+        function checkWordAnswer(selectedSyl, btnElement) {
+            if (wordSolved) return;
+            const correctSyl = currentChallenge.syl[missingSlotIndex];
+
+            if (selectedSyl === correctSyl) {
+                wordSolved = true;
+                playSoundEffect('correct');
+                
+                // Isi kotak kosong
+                const slotEl = document.getElementById(`slot-${missingSlotIndex}`);
+                slotEl.textContent = correctSyl;
+                slotEl.className = 'w-24 h-16 sm:w-36 sm:h-24 rounded-2xl flex items-center justify-center text-3xl sm:text-5xl font-bold border-4 border-emerald-500 bg-emerald-400 text-white shadow-lg animate-pop';
+
+                // Pujian suara & bintang
+                const praises = [
+                    'Wah, hebat sekali kamu!',
+                    'Pintar sekali anak manis!',
+                    'Luar biasa, jawabanmu benar!',
+                    'Hore, tepat sekali!'
+                ];
+                const praise = praises[Math.floor(Math.random() * praises.length)];
+                speakText(`${currentChallenge.word}! ${praise}`);
+                
+                addStars(1);
+                document.getElementById('btn-next-word').classList.remove('hidden');
+            } else {
+                playSoundEffect('wrong');
+                btnElement.classList.add('animate-wiggle', 'opacity-50');
+                setTimeout(() => btnElement.classList.remove('animate-wiggle'), 500);
+                speakText(`Belum tepat sayang, ayo cari suku kata ${formatIndonesianPhonetic(correctSyl)} ya!`);
+            }
+        }
+
+        function nextWordChallenge() {
+            playSoundEffect('click');
+            wordIndex++;
+            loadWordChallenge();
+        }
+
+        // ==========================================
+        // 8. MODE 4: GAME BALON HURUF
+        // ==========================================
+        const BALLOON_COLORS = [
+            '#FB7185', // Rose
+            '#38BDF8', // Sky
+            '#34D399', // Emerald
+            '#FBBF24', // Amber
+            '#A78BFA', // Purple
+            '#FB923C'  // Orange
+        ];
+
+        function initBalloonGame() {
+            balloonHits = 0;
+            document.getElementById('balloon-hits').textContent = '0/5';
+            pickNewBalloonTarget();
+            
+            const arena = document.getElementById('balloon-arena');
+            arena.innerHTML = '';
+            activeBalloons = [];
+
+            // Munculkan balon secara berkala
+            spawnBalloon();
+            balloonInterval = setInterval(() => {
+                if (currentView === 'balon' && activeBalloons.length < 7) {
+                    spawnBalloon();
+                }
+            }, 1300);
+        }
+
+        function stopBalloonGame() {
+            if (balloonInterval) {
+                clearInterval(balloonInterval);
+                balloonInterval = null;
+            }
+            const arena = document.getElementById('balloon-arena');
+            if (arena) arena.innerHTML = '';
+            activeBalloons = [];
+        }
+
+        function pickNewBalloonTarget() {
+            const pool = 'ABCDEFGHIJKLMNOPRSTUW';
+            balloonTarget = pool[Math.floor(Math.random() * pool.length)];
+            document.getElementById('balloon-target-text').textContent = balloonTarget;
+            speakBalloonTarget();
+        }
+
+        function speakBalloonTarget() {
+            speakText(`Ayo pecahkan balon huruf ${balloonTarget}!`, 0.9);
+        }
+
+        function spawnBalloon() {
+            const arena = document.getElementById('balloon-arena');
+            if (!arena) return;
+
+            const arenaWidth = arena.clientWidth;
+            const arenaHeight = arena.clientHeight;
+            if (arenaWidth === 0) return;
+
+            // 45% kemungkinan huruf target, 55% huruf acak lain
+            const pool = 'ABCDEFGHIJKLMNOPRSTUW';
+            const isTarget = Math.random() < 0.45;
+            const letter = isTarget ? balloonTarget : pool[Math.floor(Math.random() * pool.length)];
+            const color = BALLOON_COLORS[Math.floor(Math.random() * BALLOON_COLORS.length)];
+
+            const balloon = document.createElement('div');
+            balloon.className = 'balloon-item flex flex-col items-center';
+            
+            const size = window.innerWidth < 640 ? 74 : 88;
+            const leftPos = Math.max(10, Math.random() * (arenaWidth - size - 20));
+            let bottomPos = -100;
+            const speed = 1.1 + Math.random() * 1.1; // Kecepatan lembut ramah anak TK
+
+            balloon.style.left = `${leftPos}px`;
+            balloon.style.bottom = `${bottomPos}px`;
+            balloon.style.width = `${size}px`;
+
+            // SVG Balon Mengkilap + Huruf Besar
+            balloon.innerHTML = `
+                <div class="relative w-full aspect-[4/5] flex items-center justify-center">
+                    <svg viewBox="0 0 100 125" class="w-full h-full drop-shadow-lg">
+                        <ellipse cx="50" cy="48" rx="42" ry="46" fill="${color}" />
+                        <!-- Kilau Balon -->
+                        <ellipse cx="34" cy="30" rx="8" ry="14" transform="rotate(-25 34 30)" fill="rgba(255,255,255,0.45)" />
+                        <!-- Simpul Balon -->
+                        <polygon points="44,93 56,93 50,102" fill="${color}" />
+                        <!-- Tali Balon -->
+                        <path d="M50 102 Q 45 112, 52 122" stroke="#64748B" stroke-width="2.5" fill="none" />
+                    </svg>
+                    <span class="absolute top-[22%] text-3xl sm:text-4xl font-bold text-white drop-shadow-[0_2px_2px_rgba(0,0,0,0.4)]">
+                        ${letter}
+                    </span>
+                </div>
+            `;
+
+            // Event klik / sentuh balon
+            const handlePop = (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (balloon.dataset.popped) return;
+                balloon.dataset.popped = 'true';
+
+                if (letter === balloonTarget) {
+                    // Benar!
+                    playSoundEffect('pop');
+                    createPopBurst(leftPos + size / 2, arenaHeight - bottomPos - size / 2, color);
+                    balloon.remove();
+
+                    balloonHits++;
+                    document.getElementById('balloon-hits').textContent = `${balloonHits}/5`;
+
+                    if (balloonHits >= 5) {
+                        playSoundEffect('correct');
+                        speakText(`Hore! Kamu hebat sekali, semua balon huruf ${balloonTarget} berhasil ditangkap!`);
+                        addStars(2);
+                        balloonHits = 0;
+                        document.getElementById('balloon-hits').textContent = '0/5';
+                        setTimeout(() => {
+                            if (currentView === 'balon') pickNewBalloonTarget();
+                        }, 3000);
+                    } else {
+                        const cheers = ['Bagus!', 'Pintar!', 'Hebat!', 'Tepat!'];
+                        const cheer = cheers[Math.floor(Math.random() * cheers.length)];
+                        speakText(`${cheer} Itu huruf ${letter}!`);
+                    }
+                } else {
+                    // Salah huruf
+                    playSoundEffect('wrong');
+                    balloon.classList.add('animate-wiggle');
+                    speakText(`Ups, itu huruf ${letter}. Cari balon huruf ${balloonTarget} ya!`);
+                    setTimeout(() => {
+                        delete balloon.dataset.popped;
+                        balloon.classList.remove('animate-wiggle');
+                    }, 600);
+                }
+            };
+
+            balloon.addEventListener('mousedown', handlePop);
+            balloon.addEventListener('touchstart', handlePop, { passive: false });
+
+            arena.appendChild(balloon);
+            activeBalloons.push(balloon);
+
+            // Animasi naik perlahan
+            function floatUp() {
+                if (!balloon.parentElement || currentView !== 'balon') {
+                    activeBalloons = activeBalloons.filter(b => b !== balloon);
+                    return;
+                }
+                bottomPos += speed;
+                balloon.style.bottom = `${bottomPos}px`;
+
+                if (bottomPos > arenaHeight + 120) {
+                    balloon.remove();
+                    activeBalloons = activeBalloons.filter(b => b !== balloon);
+                } else {
+                    requestAnimationFrame(floatUp);
+                }
+            }
+            requestAnimationFrame(floatUp);
+        }
+
+        // Efek ledakan bintang kecil saat balon pecah
+        function createPopBurst(x, y, color) {
+            const arena = document.getElementById('balloon-arena');
+            if (!arena) return;
+
+            for (let i = 0; i < 8; i++) {
+                const spark = document.createElement('div');
+                spark.textContent = ['⭐', '✨', '💥'][i % 3];
+                spark.style.position = 'absolute';
+                spark.style.left = `${x}px`;
+                spark.style.top = `${y}px`;
+                spark.style.fontSize = '22px';
+                spark.style.pointerEvents = 'none';
+                spark.style.transition = 'all 0.45s ease-out';
+                arena.appendChild(spark);
+
+                const angle = (Math.PI * 2 * i) / 8;
+                const dist = 45 + Math.random() * 25;
+
+                requestAnimationFrame(() => {
+                    spark.style.transform = `translate(${Math.cos(angle) * dist}px, ${Math.sin(angle) * dist}px) scale(0.3)`;
+                    spark.style.opacity = '0';
+                });
+
+                setTimeout(() => spark.remove(), 460);
+            }
+        }
+
+        // ==========================================
+        // 9. EFEK KONFETI PERAYAAN (CANVAS)
+        // ==========================================
+        const confettiCanvas = document.getElementById('confetti-canvas');
+        const cCtx = confettiCanvas.getContext('2d');
+        let confettiParticles = [];
+
+        function resizeConfettiCanvas() {
+            confettiCanvas.width = window.innerWidth;
+            confettiCanvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeConfettiCanvas);
+        resizeConfettiCanvas();
+
+        function launchConfetti() {
+            const colors = ['#F43F5E', '#38BDF8', '#FACC15', '#34D399', '#A855F7', '#FB923C'];
+            for (let i = 0; i < 55; i++) {
+                confettiParticles.push({
+                    x: confettiCanvas.width / 2 + (Math.random() - 0.5) * 200,
+                    y: confettiCanvas.height / 2,
+                    vx: (Math.random() - 0.5) * 14,
+                    vy: (Math.random() - 1) * 14 - 4,
+                    size: 8 + Math.random() * 8,
+                    color: colors[Math.floor(Math.random() * colors.length)],
+                    rotation: Math.random() * 360,
+                    vRot: (Math.random() - 0.5) * 10
+                });
+            }
+        }
+
+        function animateConfetti() {
+            cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+            confettiParticles.forEach((p, idx) => {
+                p.x += p.vx;
+                p.y += p.vy;
+                p.vy += 0.45; // Gravitasi
+                p.rotation += p.vRot;
+
+                cCtx.save();
+                cCtx.translate(p.x, p.y);
+                cCtx.rotate((p.rotation * Math.PI) / 180);
+                cCtx.fillStyle = p.color;
+                cCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+                cCtx.restore();
+
+                if (p.y > confettiCanvas.height + 30) {
+                    confettiParticles.splice(idx, 1);
+                }
+            });
+            requestAnimationFrame(animateConfetti);
+        }
+
+        window.onload = function () {
+            animateConfetti();
+            updateStickerCount();
+        };
+    </script>
+</body>
+</html>
